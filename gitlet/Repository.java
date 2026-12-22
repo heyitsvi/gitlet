@@ -437,25 +437,29 @@ public class Repository {
      * the merged contents.
      */
     public static String mergeFileContents(String file, gitlet.Tree t1, gitlet.Tree t2) {
-        File f1;
-        File f2;
-        String contents1 = "";
-        String contents2 = "";
-        if (t1 != null && t2 != null) {
-            f1 = join(BLOB_DIR, t1.getMap().get(file));
-            f2 = join(BLOB_DIR, t2.getMap().get(file));
-            contents1 = readContentsAsString(f1);
-            contents2 =  readContentsAsString(f2);
-        } else if (t2 == null && t1 != null) {
-            f1 = join(BLOB_DIR, t1.getMap().get(file));
-            contents1 = readContentsAsString(f1);
-        } else {
-            f2 = join(BLOB_DIR, t2.getMap().get(file));
-            contents2 =  readContentsAsString(f2);
-        }
         return "<<<<<<< HEAD\n"
-                + contents1 + "=======\n"
-                + contents2 + ">>>>>>>\n";
+                + fileContentsIn(file, t1) + "=======\n"
+                + fileContentsIn(file, t2) + ">>>>>>>\n";
+    }
+
+    /** Contents of the file in the given tree, or empty when the tree doesn't track it,
+     * as for a side of a merge that deleted the file. */
+    private static String fileContentsIn(String file, gitlet.Tree t) {
+        if (t == null || !t.getMap().containsKey(file)) {
+            return "";
+        }
+        return readContentsAsString(join(BLOB_DIR, t.getMap().get(file)));
+    }
+
+    /**
+     * Write a merge conflict into the working file and stage it in the given index, so the
+     * merge commit records the conflicted contents rather than the current branch's version.
+     */
+    private static void stageConflict(String file, String contents, gitlet.Tree index) {
+        writeContents(join(CWD, file), contents);
+        File blob = createBlobObj(contents);
+        writeContents(blob, contents);
+        index.getMap().put(file, sha1(contents));
     }
 
     /**
@@ -500,14 +504,12 @@ public class Repository {
                     } else if (!sameFileIn(file, splitT, otherT)
                             && !sameFileIn(file, currT, otherT)
                             && !sameFileIn(file, splitT, currT)) {
-                        writeContents(join(CWD, file), mergeFileContents(file, currT, otherT));
-                        addToIndex(file);
+                        stageConflict(file, mergeFileContents(file, currT, otherT), indexT);
                         conflictFlag = true;
                     }
                 } else if (fileExistsIn(file, splitSet) && !fileExistsIn(file, currSet)) {
                     if (fileExistsIn(file, otherSet) && !sameFileIn(file, splitT, otherT)) {
-                        writeContents(join(CWD, file), mergeFileContents(file, currT, otherT));
-                        addToIndex(file);
+                        stageConflict(file, mergeFileContents(file, currT, otherT), indexT);
                         conflictFlag = true;
                     }
                 } else if (fileExistsIn(file, splitSet, currSet)
@@ -516,8 +518,7 @@ public class Repository {
                         indexT.getRemoveSet().add(file);
                         restrictedDelete(join(CWD, file));
                     } else {
-                        writeContents(join(CWD, file), mergeFileContents(file, currT, null));
-                        addToIndex(file);
+                        stageConflict(file, mergeFileContents(file, currT, null), indexT);
                         conflictFlag = true;
                     }
                 } else if (!fileExistsIn(file, splitSet)) {
@@ -528,8 +529,7 @@ public class Repository {
                         createFileWithContents(f, f2);
                     } else if (fileExistsIn(file, currSet, otherSet)
                         && !sameFileIn(file, currT, otherT)) {
-                        writeContents(join(CWD, file), mergeFileContents(file, currT, otherT));
-                        addToIndex(file);
+                        stageConflict(file, mergeFileContents(file, currT, otherT), indexT);
                         conflictFlag = true;
                     }
                 }
