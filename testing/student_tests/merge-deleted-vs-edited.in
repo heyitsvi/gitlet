@@ -1,0 +1,27 @@
+# The current branch deleted a file the other branch edited: a conflict, not a crash.
+> init
+<<<
++ f.txt wug.txt
+> add f.txt
+<<<
+> commit "base"
+<<<
+> branch other
+<<<
+> rm f.txt
+<<<
+> commit "delete f"
+<<<
+> checkout other
+<<<
++ f.txt theirs.txt
+> add f.txt
+<<<
+> commit "edit f"
+<<<
+> checkout master
+<<<
+> merge other
+Encountered a merge conflict.
+<<<
+= f.txt conflict-deleted-theirs.txt

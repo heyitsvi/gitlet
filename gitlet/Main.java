@@ -126,6 +126,7 @@ public class Main {
 
                 if (gitlet.Repository.branchExists(args[1])) {
                     System.out.println("A branch with that name already exists.");
+                    System.exit(0);
                 }
 
                 gitlet.Repository.createBranch(args[1]);
