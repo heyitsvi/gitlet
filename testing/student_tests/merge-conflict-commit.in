@@ -1,0 +1,33 @@
+# A merge conflict is committed with its conflict markers, not only the current branch's version.
+> init
+<<<
++ f.txt wug.txt
+> add f.txt
+<<<
+> commit "base"
+<<<
+> branch other
+<<<
++ f.txt ours.txt
+> add f.txt
+<<<
+> commit "ours"
+<<<
+> checkout other
+<<<
++ f.txt theirs.txt
+> add f.txt
+<<<
+> commit "theirs"
+<<<
+> checkout master
+<<<
+> merge other
+Encountered a merge conflict.
+<<<
+= f.txt conflict-ours-theirs.txt
+# Restoring the file from the merge commit gives back the conflicted version.
++ f.txt wug.txt
+> checkout -- f.txt
+<<<
+= f.txt conflict-ours-theirs.txt

@@ -1,0 +1,21 @@
+# Creating a branch whose name is taken reports it and leaves that branch where it was.
+> init
+<<<
++ wug.txt wug.txt
+> add wug.txt
+<<<
+> commit "version 1 of wug.txt"
+<<<
+> branch other
+<<<
++ wug.txt notwug.txt
+> add wug.txt
+<<<
+> commit "version 2 of wug.txt"
+<<<
+> branch other
+A branch with that name already exists.
+<<<
+> checkout other
+<<<
+= wug.txt wug.txt
